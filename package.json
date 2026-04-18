@@ -1,0 +1,42 @@
+{
+  "name": "discord-bot-dashboard",
+  "version": "1.0.0",
+  "description": "Production-ready Discord Bot + Web Dashboard boilerplate with OAuth2 and SQLite",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "deploy": "node deploy-commands.js"
+  },
+  "keywords": [
+    "discord",
+    "discord.js",
+    "discord-bot",
+    "dashboard",
+    "boilerplate",
+    "oauth2",
+    "sqlite"
+  ],
+  "author": {
+    "name": "m13-burner",
+    "url": "https://github.com/m13-burner"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": "20.x || 22.x"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.6.0",
+    "connect-sqlite3": "^0.9.14",
+    "discord.js": "^14.15.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "passport": "^0.7.0",
+    "passport-discord": "^0.1.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

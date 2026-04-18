@@ -1,0 +1,10 @@
+<%- include('partials/header', { title: `Error ${code}` }) %>
+
+<div class="error-page">
+  <div class="error-code"><%= code %></div>
+  <h1 class="error-title"><%= title %></h1>
+  <p class="error-message"><%= message %></p>
+  <a href="/" class="btn btn-primary">← Back to Home</a>
+</div>
+
+<%- include('partials/footer') %>

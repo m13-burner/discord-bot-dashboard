@@ -1,0 +1,60 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Your Servers</h1>
+    <p class="page-subtitle">
+      Showing servers where you have <strong>Administrator</strong> permissions.
+      Servers without the bot have an <em>Add Bot</em> button.
+    </p>
+  </div>
+</div>
+
+<% if (guilds.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No servers found</h3>
+    <p>You don't have Administrator permissions in any Discord server.</p>
+  </div>
+<% } else { %>
+  <div class="guilds-grid">
+    <% guilds.forEach(guild => { %>
+      <div class="guild-card">
+        <div class="guild-card-icon">
+          <% if (guild.icon) { %>
+            <img
+              src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.webp?size=128"
+              alt="<%= guild.name %>"
+            >
+          <% } else { %>
+            <div class="guild-icon-placeholder">
+              <%= guild.name.replace(/\s+/g, ' ').split(' ').map(w => w[0]).slice(0, 2).join('') %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="guild-card-body">
+          <h3 class="guild-name"><%= guild.name %></h3>
+          <span class="badge <%= guild.botPresent ? 'badge-success' : 'badge-warning' %>">
+            <% if (guild.botPresent) { %>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Bot Active
+            <% } else { %>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="2" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              Bot Missing
+            <% } %>
+          </span>
+        </div>
+
+        <a
+          href="/dashboard/<%= guild.id %>"
+          class="btn <%= guild.botPresent ? 'btn-primary' : 'btn-outline' %> btn-sm guild-card-btn"
+        >
+          <%= guild.botPresent ? 'Configure' : 'Add Bot' %>
+        </a>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,255 @@
+<%- include('partials/header', { title: guild.name }) %>
+
+<div class="page-header">
+  <a href="/dashboard" class="back-link">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    Back to Dashboard
+  </a>
+  <div class="guild-header">
+    <% if (guild.icon) { %>
+      <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.webp?size=128" alt="<%= guild.name %>" class="guild-header-icon">
+    <% } else { %>
+      <div class="guild-icon-placeholder guild-icon-placeholder--lg">
+        <%= guild.name.replace(/\s+/g,' ').split(' ').map(w=>w[0]).slice(0,2).join('') %>
+      </div>
+    <% } %>
+    <h1 class="page-title"><%= guild.name %></h1>
+  </div>
+</div>
+
+<% if (!botPresent) { %>
+  <div class="alert alert-warning">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+    <div><strong>The bot is not in this server yet.</strong><p>Invite it to unlock all settings.</p></div>
+    <a href="<%= inviteUrl %>" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Invite Bot</a>
+  </div>
+<% } else { %>
+
+  <% if (query && query.saved) { %>
+    <div class="alert alert-success" data-autodismiss="4000">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      Settings saved successfully!
+    </div>
+  <% } %>
+
+  <%
+    const d = guildData || {};
+    function sel(val, cmp) { return val === cmp ? 'selected' : ''; }
+    function chk(val) { return val ? 'checked' : ''; }
+  %>
+
+  <form action="/dashboard/<%= guild.id %>/save" method="POST" class="settings-form">
+
+    <!-- ── 1. General ──────────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>⚙️ General Settings</h2>
+        <p>Basic configuration for this server.</p>
+      </div>
+      <div class="form-group form-group--inline">
+        <label class="form-label" for="prefix">Command Prefix</label>
+        <input type="text" name="prefix" id="prefix" class="form-control form-control--sm"
+          value="<%= d.prefix || '!' %>" maxlength="5" placeholder="!">
+        <span class="form-hint">Used for legacy text commands (e.g. <code>!</code>help).</span>
+      </div>
+    </div>
+
+    <!-- ── 2. Welcome System ───────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>🎉 Welcome System</h2>
+        <p>Greet new members when they join your server.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="welcome_channel_id">Welcome Channel</label>
+        <select name="welcome_channel_id" id="welcome_channel_id" class="form-control">
+          <option value="">— Disabled —</option>
+          <% channels.forEach(c => { %>
+            <option value="<%= c.id %>" <%= sel(d.welcome_channel_id, c.id) %>>#<%= c.name %><%= c.category ? ` · ${c.category}` : '' %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="welcome_message">Welcome Message</label>
+        <textarea name="welcome_message" id="welcome_message" class="form-control" rows="3"><%= d.welcome_message || 'Welcome {user} to **{server}**! 🎉' %></textarea>
+        <span class="form-hint">Variables: <code class="token">{user}</code> <code class="token">{server}</code> <code class="token">{memberCount}</code></span>
+      </div>
+    </div>
+
+    <!-- ── 3. Leave System ────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>👋 Leave System</h2>
+        <p>Send a message when a member leaves your server.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="leave_channel_id">Leave Channel</label>
+        <select name="leave_channel_id" id="leave_channel_id" class="form-control">
+          <option value="">— Disabled —</option>
+          <% channels.forEach(c => { %>
+            <option value="<%= c.id %>" <%= sel(d.leave_channel_id, c.id) %>>#<%= c.name %><%= c.category ? ` · ${c.category}` : '' %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="leave_message">Leave Message</label>
+        <textarea name="leave_message" id="leave_message" class="form-control" rows="2"><%= d.leave_message || 'Goodbye {user}, we will miss you! 👋' %></textarea>
+        <span class="form-hint">Variables: <code class="token">{user}</code> <code class="token">{server}</code> <code class="token">{memberCount}</code></span>
+      </div>
+    </div>
+
+    <!-- ── 4. Server Logs ─────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>📋 Server Logs</h2>
+        <p>Log server events to a dedicated channel.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="log_channel_id">Log Channel</label>
+        <select name="log_channel_id" id="log_channel_id" class="form-control">
+          <option value="">— Disabled —</option>
+          <% channels.forEach(c => { %>
+            <option value="<%= c.id %>" <%= sel(d.log_channel_id, c.id) %>>#<%= c.name %><%= c.category ? ` · ${c.category}` : '' %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Events to log</label>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-label">Member joins</span>
+            <label class="toggle"><input type="checkbox" name="log_joins" value="1" <%= chk(d.log_joins !== 0) %>><span class="toggle-slider"></span></label>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-label">Member leaves</span>
+            <label class="toggle"><input type="checkbox" name="log_leaves" value="1" <%= chk(d.log_leaves !== 0) %>><span class="toggle-slider"></span></label>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-label">Message deletes</span>
+            <label class="toggle"><input type="checkbox" name="log_message_deletes" value="1" <%= chk(d.log_message_deletes !== 0) %>><span class="toggle-slider"></span></label>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-label">Bans & kicks</span>
+            <label class="toggle"><input type="checkbox" name="log_bans" value="1" <%= chk(d.log_bans !== 0) %>><span class="toggle-slider"></span></label>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5. Auto-Role ───────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>🎭 Auto-Role</h2>
+        <p>Automatically assign a role when a new member joins.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="autorole_id">Auto-Role</label>
+        <select name="autorole_id" id="autorole_id" class="form-control">
+          <option value="">— Disabled —</option>
+          <% roles.forEach(r => { %>
+            <option value="<%= r.id %>" <%= sel(d.autorole_id, r.id) %>>@<%= r.name %></option>
+          <% }) %>
+        </select>
+        <span class="form-hint">Make sure the bot's role is <strong>above</strong> this role in the server settings.</span>
+      </div>
+    </div>
+
+    <!-- ── 6. Moderation ──────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>🛡️ Moderation</h2>
+        <p>Configure roles used for moderation commands.</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="mod_role_id">Moderator Role</label>
+        <select name="mod_role_id" id="mod_role_id" class="form-control">
+          <option value="">— None —</option>
+          <% roles.forEach(r => { %>
+            <option value="<%= r.id %>" <%= sel(d.mod_role_id, r.id) %>>@<%= r.name %></option>
+          <% }) %>
+        </select>
+        <span class="form-hint">Members with this role can use moderation commands.</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="mute_role_id">Mute Role</label>
+        <select name="mute_role_id" id="mute_role_id" class="form-control">
+          <option value="">— None —</option>
+          <% roles.forEach(r => { %>
+            <option value="<%= r.id %>" <%= sel(d.mute_role_id, r.id) %>>@<%= r.name %></option>
+          <% }) %>
+        </select>
+        <span class="form-hint">Role assigned to muted members.</span>
+      </div>
+    </div>
+
+    <!-- ── 7. Anti-Spam ───────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>🚫 Anti-Spam</h2>
+        <p>Automatically delete messages from spamming users.</p>
+      </div>
+      <div class="form-group">
+        <div class="toggle-row toggle-row--header">
+          <div>
+            <span class="form-label">Enable Anti-Spam</span>
+            <p class="form-hint" style="margin-top:2px">Delete messages when a user sends too many in a short time.</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="antispam_enabled" value="1" <%= chk(d.antispam_enabled) %>>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group form-group--inline">
+        <label class="form-label" for="antispam_limit">Message limit</label>
+        <input type="number" name="antispam_limit" id="antispam_limit" class="form-control form-control--sm"
+          value="<%= d.antispam_limit || 5 %>" min="2" max="20">
+        <span class="form-hint">Max messages per 5 seconds before triggering.</span>
+      </div>
+    </div>
+
+    <!-- ── 8. Leveling ────────────────────────────────────── -->
+    <div class="settings-card">
+      <div class="settings-card-header">
+        <h2>⭐ Leveling System</h2>
+        <p>Reward active members with XP and levels.</p>
+      </div>
+      <div class="form-group">
+        <div class="toggle-row toggle-row--header">
+          <div>
+            <span class="form-label">Enable Leveling</span>
+            <p class="form-hint" style="margin-top:2px">Members earn XP by sending messages.</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" name="leveling_enabled" value="1" <%= chk(d.leveling_enabled) %>>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="level_channel_id">Level-up Announcement Channel</label>
+        <select name="level_channel_id" id="level_channel_id" class="form-control">
+          <option value="">— Same channel as message —</option>
+          <% channels.forEach(c => { %>
+            <option value="<%= c.id %>" <%= sel(d.level_channel_id, c.id) %>>#<%= c.name %><%= c.category ? ` · ${c.category}` : '' %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="level_message">Level-up Message</label>
+        <textarea name="level_message" id="level_message" class="form-control" rows="2"><%= d.level_message || '{user} just reached level **{level}**! ⭐' %></textarea>
+        <span class="form-hint">Variables: <code class="token">{user}</code> <code class="token">{level}</code> <code class="token">{xp}</code></span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        Save All Settings
+      </button>
+    </div>
+
+  </form>
+<% } %>
+
+<%- include('partials/footer') %>
